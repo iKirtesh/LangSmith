@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LangSmith Tracing & Evaluation Showcase</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Premium Sticky Header -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24">
+                        <!-- Custom vector icon for trace/graph -->
+                        <path d="M12 2L2 22h20L12 2zm0 3.99L18.47 18H5.53L12 5.99zM11 10v4h2v-4h-2zm0 5v2h2v-2h-2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>LangSmith Tracing Showcase</h1>
+                </div>
+            </div>
+            <div class="status-badge">
+                <div class="pulse-dot" id="statusDot"></div>
+                <span id="statusText">Checking LangSmith Connection...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- Collapsible Credentials Panel -->
+        <section class="credentials-panel" id="credPanel">
+            <div class="panel-header" onclick="toggleCredentials()">
+                <h2>
+                    <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                    Environment Configuration & Keys
+                </h2>
+                <svg id="panelChevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+            </div>
+            
+            <div class="credentials-grid">
+                <div class="form-group">
+                    <label>LangSmith Tracing V2</label>
+                    <input type="text" id="langTracing" placeholder="true / false" value="true">
+                </div>
+                <div class="form-group">
+                    <label>LangSmith Endpoint</label>
+                    <input type="text" id="langEndpoint" value="https://api.smith.langchain.com">
+                </div>
+                <div class="form-group">
+                    <label>LangSmith Project Name</label>
+                    <input type="text" id="langProject" value="langsmith-showcase">
+                </div>
+                <div class="form-group">
+                    <label>LangSmith API Key</label>
+                    <input type="password" id="langApiKey" placeholder="lsv2_pt_...">
+                </div>
+                <div class="form-group">
+                    <label>Google Gemini API Key</label>
+                    <input type="password" id="geminiApiKey" placeholder="AIzaSy...">
+                </div>
+                <div class="form-group">
+                    <label>OpenAI API Key (Alternative)</label>
+                    <input type="password" id="openaiApiKey" placeholder="sk-proj-...">
+                </div>
+            </div>
+            
+            <div class="panel-actions">
+                <button class="btn-secondary" onclick="loadCredentials()">Reset Defaults</button>
+                <button class="btn-primary" onclick="saveCredentials()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+                    Apply & Save Variables
+                </button>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs-navigation">
+            <button class="tab-btn active" onclick="switchTab('playground', this)">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+                Agent Playground
+            </button>
+            <button class="tab-btn" onclick="switchTab('evaluation', this)">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v4zm0 8H7v-2h10v2z"/></svg>
+                Evaluator Console
+            </button>
+            <button class="tab-btn" onclick="switchTab('telemetry', this)">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14h-2v-4h2v4zm4 0h-2v-7h2v7zm-8 0H6v-2h2v2z"/></svg>
+                Live Telemetry Feed
+            </button>
+        </nav>
+
+        <!-- TAB 1: PLAYGROUND & TRACING -->
+        <section id="playgroundTab" class="tab-content active">
+            <div class="tab-grid">
+                <!-- Left: Pipeline Input -->
+                <div class="premium-card">
+                    <h3 class="card-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                        Research & Summarize Agent
+                    </h3>
+                    <div class="instruction-box">
+                        <p>This runs a multi-step agent pipeline wrapped with LangSmith's <code>@traceable</code> decorator:</p>
+                        <p><strong>Step 1</strong>: Brainstorms 3 precise search queries.<br>
+                        <strong>Step 2</strong>: Fetches simulated search findings.<br>
+                        <strong>Step 3</strong>: Synthesizes final insights.</p>
+                    </div>
+                    
+                    <div class="playground-form">
+                        <div class="topic-input-group">
+                            <label style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; display: block;">Topic of Exploration</label>
+                            <textarea id="agentTopic" placeholder="Enter a comprehensive topic you want the agent to explore..."></textarea>
+                        </div>
+                        
+                        <div class="suggestion-tags">
+                            <button class="tag-btn" onclick="setTopic('Quantum Computing breakthroughs')">Quantum Computing</button>
+                            <button class="tag-btn" onclick="setTopic('Artificial Fusion Power feasibility')">Nuclear Fusion</button>
+                            <button class="tag-btn" onclick="setTopic('Self-driving vehicle neural networks')">Self-Driving AI</button>
+                        </div>
+                        
+                        <button class="btn-primary" id="runAgentBtn" onclick="runAgent()">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            Run Multi-Step Agent
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Active Spans visualizer -->
+                <div class="premium-card">
+                    <div class="terminal-header">
+                        <h3 class="card-title" style="margin-bottom: 0;">
+                            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4v-4h11v4zm0-5H4V9h11v4zm5 5h-4V9h4v9z"/></svg>
+                            Live Span Tree Visualizer
+                        </h3>
+                        <div class="terminal-title" id="executionTimer">Idle</div>
+                    </div>
+                    
+                    <div class="console-output" id="spanConsole">
+                        <div style="color: var(--text-muted); font-family: var(--font-sans); text-align: center; margin-top: 5rem;">
+                            Agent results will resolve here.<br>Trigger a run to inspect nesting steps and latency spans.
+                        </div>
+                    </div>
+                    
+                    <div class="trace-action-bar" id="playgroundTraceBar" style="display: none;">
+                        <span class="trace-prompt">Nested spans synced to LangSmith!</span>
+                        <a href="#" target="_blank" class="trace-link-btn" id="playgroundTraceLink">
+                            Open Trace Console
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: EVALUATION AND TESTING -->
+        <section id="evaluationTab" class="tab-content">
+            <div class="tab-grid">
+                <!-- Left: Dataset Configurer -->
+                <div class="premium-card">
+                    <h3 class="card-title">
+                        <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                        Dataset Definition Suite
+                    </h3>
+                    
+                    <div class="instruction-box" style="margin-bottom: 1rem;">
+                        <p>Run programmatically traced models against custom dataset rows. This executes evaluations checking:</p>
+                        <p>• <strong>Length Criteria</strong>: Validates if answers exceed 50 characters.<br>
+                        • <strong>Keyword Overlap</strong>: Scores semantic alignment against references.</p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label>LangSmith Dataset Name</label>
+                        <input type="text" id="evalDatasetName" value="showcase-qa-dataset">
+                    </div>
+
+                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem;">Test Scenarios</div>
+                    <div class="eval-cases-list" id="evalCasesList">
+                        <!-- Default Row 1 -->
+                        <div class="eval-case-row">
+                            <div class="form-group">
+                                <label>Input Prompt</label>
+                                <input type="text" class="case-input" value="What is the capital of France?">
+                            </div>
+                            <div class="form-group">
+                                <label>Reference Answer</label>
+                                <input type="text" class="case-ref" value="Paris">
+                            </div>
+                        </div>
+                        <!-- Default Row 2 -->
+                        <div class="eval-case-row">
+                            <div class="form-group">
+                                <label>Input Prompt</label>
+                                <input type="text" class="case-input" value="Name the fastest land animal.">
+                            </div>
+                            <div class="form-group">
+                                <label>Reference Answer</label>
+                                <input type="text" class="case-ref" value="Cheetah">
+                            </div>
+                        </div>
+                        <!-- Default Row 3 -->
+                        <div class="eval-case-row">
+                            <div class="form-group">
+                                <label>Input Prompt</label>
+                                <input type="text" class="case-input" value="What gas makes up most of Earth's atmosphere?">
+                            </div>
+                            <div class="form-group">
+                                <label>Reference Answer</label>
+                                <input type="text" class="case-ref" value="Nitrogen">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn-secondary" onclick="addEvaluationCase()" style="flex: 1;">+ Add Case Row</button>
+                        <button class="btn-primary" id="runEvalBtn" onclick="runEvaluation()" style="flex: 1.5;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Run Evaluation
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Results Grid -->
+                <div class="premium-card" style="min-height: 500px;">
+                    <h3 class="card-title">
+                        <svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+                        Evaluation Scoreboard & Outcomes
+                    </h3>
+                    
+                    <div class="runs-table-wrapper" style="flex-grow: 1; min-height: 380px;">
+                        <table class="runs-table" id="evalResultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Scenario Prompt</th>
+                                    <th>Model Answer</th>
+                                    <th>Scores</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="evalResultsBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 5rem 0;">
+                                        Evaluation outcomes will display here.<br>Trigger a dataset run to inspect evaluation reports.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: LIVE TELEMETRY -->
+        <section id="telemetryTab" class="tab-content">
+            <div class="premium-card" style="min-height: 500px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 class="card-title" style="margin-bottom: 0;">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        Live Tracing Project Feed
+                    </h3>
+                    <button class="btn-secondary" onclick="fetchRecentRuns()" id="refreshTelemetryBtn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                        Refresh Project Spans
+                    </button>
+                </div>
+                
+                <div class="runs-table-wrapper">
+                    <table class="runs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Run Name</th>
+                                <th>Run Type</th>
+                                <th>Prompt Topic / Input</th>
+                                <th>Execution Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="telemetryRunsBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 5rem 0;">
+                                    Loading live telemetry data feed...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
